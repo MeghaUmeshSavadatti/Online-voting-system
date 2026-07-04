@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cast Your Vote (CSS Only)</title>
+    
+    <style>
+        /* --- General Body and Font Styles --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+
+        /* --- Header Styling --- */
+        header {
+            background-color: #0056b3;
+            color: white;
+            padding: 25px 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            margin: 0 0 5px 0;
+            font-size: 2.2em;
+        }
+
+        header p {
+            margin: 0;
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        /* --- Candidate Grid Layout --- */
+        .candidate-grid {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap; 
+            padding: 40px 20px;
+            gap: 30px;
+        }
+
+        /* --- Candidate Card Container Styling --- */
+        .candidate-label {
+            position: relative;
+            display: block;
+            cursor: pointer;
+            width: 300px;
+            /* Ensures clicking anywhere in the card selects the radio button */
+        }
+        
+        /* Hides the actual HTML radio input */
+        .voter-radio {
+            display: none;
+        }
+
+        /* --- Individual Candidate Card Styling (Appearance) --- */
+        .candidate-card {
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            height: 100%; /* Important for equal height in the grid */
+        }
+
+        .candidate-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* --- Symbol, Details, and Button Styles (Same as before) --- */
+        .symbol {
+            width: 100px; 
+            height: 100px;
+            object-fit: contain; 
+            margin-bottom: 20px;
+            border: 2px solid #ddd;
+            border-radius: 50%;
+            padding: 5px;
+            background-color: #fff;
+        }
+
+        .details { margin-bottom: 20px; width: 100%; }
+        .details h2 { margin: 0 0 5px 0; color: #333; font-size: 1.5em; }
+        .details .party { color: #5a5a5a; font-weight: 600; font-size: 1.1em; }
+
+        .vote-btn {
+            background-color: #007bff; /* Blue button default */
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            width: 80%;
+            text-transform: uppercase;
+            /* Prevents the button from being interactive, 
+               the label wrapping the whole card handles the click */
+            pointer-events: none; 
+        }
+
+        /* ======================================================= */
+        /* --- CSS TRICK: Changing appearance when radio is checked --- */
+        /* ======================================================= */
+
+        /* Target the card when its associated radio button is CHECKED */
+        .voter-radio:checked + .candidate-card {
+            border: 4px solid #28a745; /* Green border on the selected card */
+            box-shadow: 0 0 20px rgba(40, 167, 69, 0.5); /* Green glow */
+        }
+        
+        /* Target the button INSIDE the card when its associated radio is CHECKED */
+        .voter-radio:checked + .candidate-card .vote-btn {
+            background-color: #28a745; /* Change button to GREEN */
+            content: "VOTED ✓"; /* NOTE: This 'content' property won't work on a button's main text. 
+                                     We will update the text content directly in the HTML structure. */
+        }
+        
+        /* Target the 'status' span INSIDE the card when its associated radio is CHECKED */
+        .voter-radio:checked + .candidate-card .vote-btn .status-text::before {
+             /* Use CSS to inject the confirmed text */
+             content: "VOTED \2714"; /* \2714 is the checkmark (✓) */
+        }
+
+        /* Hide the default button text when checked */
+        .voter-radio:checked + .candidate-card .vote-btn .status-text {
+            visibility: visible;
+        }
+        .voter-radio:checked + .candidate-card .vote-btn .default-text {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Select Your Candidate</h1>
+        <p>
+            Choose your candidate below. The selected card will highlight green. 
+            (To save the vote, you need JavaScript/Backend, which is currently disabled).
+        </p>
+    </header>
+
+    <div class="candidate-grid">
+        
+        <label class="candidate-label">
+            <input type="radio" name="vote" value="A" class="voter-radio" id="vote-a">
+            
+            <div class="candidate-card">
+                <img src="https://via.placeholder.com/100x100?text=SYMBOL_A" alt="Symbol A" class="symbol">
+                <div class="details">
+                    <h2>Candidate A</h2>
+                    <p class="party">Freedom Party</p>
+                </div>
+                <div class="vote-btn">
+                    <span class="default-text">VOTE</span>
+                    <span class="status-text"></span>
+                </div>
+            </div>
+        </label>
+
+        <label class="candidate-label">
+            <input type="radio" name="vote" value="B" class="voter-radio" id="vote-b">
+            
+            <div class="candidate-card">
+                <img src="https://via.placeholder.com/100x100?text=SYMBOL_B" alt="Symbol B" class="symbol">
+                <div class="details">
+                    <h2>Candidate B</h2>
+                    <p class="party">Unity Coalition</p>
+                </div>
+                <div class="vote-btn">
+                    <span class="default-text">VOTE</span>
+                    <span class="status-text"></span>
+                </div>
+            </div>
+        </label>
+
+        <label class="candidate-label">
+            <input type="radio" name="vote" value="C" class="voter-radio" id="vote-c">
+            
+            <div class="candidate-card">
+                <img src="https://via.placeholder.com/100x100?text=SYMBOL_C" alt="Symbol C" class="symbol">
+                <div class="details">
+                    <h2>Candidate C</h2>
+                    <p class="party">People's Voice</p>
+                </div>
+                <div class="vote-btn">
+                    <span class="default-text">VOTE</span>
+                    <span class="status-text"></span>
+                </div>
+            </div>
+        </label>
+        
+    </div>
+
+</body>
+</html>

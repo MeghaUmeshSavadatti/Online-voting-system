@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Voting System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Select Your Candidate</h1>
+    <p>
+      Choose your candidate below. The selected card will highlight green. 
+      (To save the vote, you need JavaScript/Backend, which is currently enabled for demo).
+    </p>
+  </header>
+  <div class="container" id="auth-container">
+    <h2 id="form-title">Login to Vote</h2>
+    <div id="message" class="message"></div>
+    <!-- Login Form -->
+    <form id="login-form">
+      <input type="email" id="login-username" placeholder="Email" required autocomplete="email" />
+      <input type="password" id="login-password" placeholder="Password" required />
+      <button type="submit">Login</button>
+      <span class="switch-link" onclick="showRegister()">Don't have an account? Register</span>
+      <a href="admin-login.html" style="font-size: 0.9em; color: #555; text-decoration: none; margin-top: 15px; display: block;">Admin Login</a>
+    </form>
+    <!-- Register Form -->
+    <form id="register-form" class="hidden">
+      <input type="email" id="register-username" placeholder="Email" required autocomplete="email" />
+      <input type="password" id="register-password" placeholder="Password" required autocomplete="new-password" />
+      <button type="submit">Register</button>
+      <span class="switch-link" onclick="showLogin()">Already have an account? Login</span>
+    </form>
+  </div>
+  <div id="voting-section" class="hidden">
+  <div id="vote-loading" style="display:none;text-align:center;margin:10px 0;color:#007bff;">Loading...</div>
+  <div class="candidate-grid">
+      <label class="candidate-label">
+        <input type="radio" name="vote" value="A" class="voter-radio" id="vote-a">
+        <div class="candidate-card">
+          <img src="data:image/jpeg;base64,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" alt="Candidate A - John Smith" class="symbol">
+          <div class="details">
+            <h2>Candidate A</h2>
+            <p class="party">Freedom Party</p>
+          </div>
+          <div class="vote-btn">
+            <span class="default-text">VOTE</span>
+            <span class="status-text"></span>
+          </div>
+        </div>
+      </label>
+      <label class="candidate-label">
+        <input type="radio" name="vote" value="B" class="voter-radio" id="vote-b">
+        <div class="candidate-card">
+          <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Candidate B - Jane Doe" class="symbol">
+          <div class="details">
+            <h2>Candidate B</h2>
+            <p class="party">Unity Coalition</p>
+          </div>
+          <div class="vote-btn">
+            <span class="default-text">VOTE</span>
+            <span class="status-text"></span>
+          </div>
+        </div>
+      </label>
+      <label class="candidate-label">
+        <input type="radio" name="vote" value="C" class="voter-radio" id="vote-c">
+        <div class="candidate-card">
+          <img src="https://randomuser.me/api/portraits/men/65.jpg" alt="Candidate C - Alex Lee" class="symbol">
+          <div class="details">
+            <h2>Candidate C</h2>
+            <p class="party">People's Voice</p>
+          </div>
+          <div class="vote-btn">
+            <span class="default-text">VOTE</span>
+            <span class="status-text"></span>
+          </div>
+        </div>
+      </label>
+      <label class="candidate-label">
+        <input type="radio" name="vote" value="D" class="voter-radio" id="vote-d">
+        <div class="candidate-card">
+          <img src="https://randomuser.me/api/portraits/women/75.jpg" alt="Candidate D - Sarah Chen" class="symbol">
+          <div class="details">
+            <h2>Candidate D</h2>
+            <p class="party">Future Forward</p>
+          </div>
+          <div class="vote-btn">
+            <span class="default-text">VOTE</span>
+            <span class="status-text"></span>
+          </div>
+        </div>
+      </label>
+    </div>
+    <button id="submit-vote-btn" style="width:300px; margin: 20px auto 0 auto; display:block;">Submit Vote</button>
+    <span class="switch-link" onclick="logout()">Logout</span>
+    <div id="vote-success" class="hidden" style="text-align:center; color:green; margin-top:10px; font-size:1.2em;">Thank you for voting!</div>
+    <div id="your-vote" style="text-align:center; color:#333; margin-top:10px; font-size:1em;"></div>
+  <button id="change-vote-btn" style="display:none; width:300px; margin: 10px auto 0 auto; background:#ff9800; color:white;">Change Vote</button>
+  </div>
+  <!-- Firebase App (the core Firebase SDK) -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

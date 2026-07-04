@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Voting Results</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f2f5;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      text-align: center;
+    }
+    .container {
+      background: white;
+      padding: 30px 40px;
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      width: 90%;
+      max-width: 500px;
+    }
+    header {
+      background-color: #d32f2f;
+      color: white;
+      padding: 20px 0;
+      margin: -30px -40px 30px -40px;
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+    }
+    h1 { margin: 0; }
+    h2 { margin-bottom: 20px; color: #333; }
+    ul { list-style: none; padding: 0; font-size: 1.2em; }
+    li { background: #f9f9f9; margin: 10px 0; padding: 15px; border-radius: 5px; border: 1px solid #eee; display: flex; justify-content: space-between; }
+    .voter-details {
+      font-size: 0.8em;
+      margin-top: 10px;
+      text-align: left;
+      padding-left: 20px;
+      color: #555;
+    }
+    .voter-details ul { font-size: 1em; }
+    .voter-details li { background: none; border: none; padding: 2px 0; }
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #555;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+    button:hover { background: #333; }
+    #loading { color: #007bff; font-weight: bold; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <div id="admin-container" class="container hidden">
+    <header>
+      <h1>Admin Dashboard</h1>
+    </header>
+    <h2>Live Voting Results</h2>
+    <div id="loading">Loading results...</div>
+    <div id="results-content"></div>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <div id="unauthorized-container">
+    <h2>Access Denied</h2>
+    <p>You must be an administrator to view this page.</p>
+    <p><a href="admin-login.html">Go to Admin Login</a></p>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBbW0IJZRv5uZeiJMoQlLsxnR0m9utMMLw",
+      authDomain: "voting-system-8794d.firebaseapp.com",
+      projectId: "voting-system-8794d",
+      storageBucket: "voting-system-8794d.firebasestorage.app",
+      messagingSenderId: "187842933423",
+      appId: "1:187842933423:web:75371c11f25c26317f5a5a",
+      measurementId: "G-Y4S114EBMJ"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    function isAdmin(email) {
+      return email && email.toLowerCase() === 'your-email@example.com'; // IMPORTANT: This is your new admin email
+    }
+
+    function loadResults() {
+      const resultsRef = db.ref('votes');
+      resultsRef.on('value', snapshot => {
+        document.getElementById('loading').style.display = 'none';
+        const votesByCandidate = { A: [], B: [], C: [], D: [] };
+
+        snapshot.forEach(child => {
+          const vote = child.val();
+          const userEmail = atob(child.key); // Decode user email from the key
+          if (vote.candidate && votesByCandidate[vote.candidate]) {
+            votesByCandidate[vote.candidate].push(userEmail);
+          }
+        });
+
+        let html = '<ul>';
+        for (const candidate in votesByCandidate) {
+          const voters = votesByCandidate[candidate];
+          html += `<li>
+                      <div>
+                        <b>Candidate ${candidate}:</b> <span>${voters.length} votes</span>
+                        <div class="voter-details">
+                          <ul>${voters.map(email => `<li>- ${email}</li>`).join('')}</ul>
+                        </div>
+                      </div>
+                   </li>`;
+        }
+        html += '</ul>';
+        document.getElementById('results-content').innerHTML = html;
+      });
+    }
+
+    function logout() {
+      auth.signOut().then(() => window.location.href = 'admin-login.html');
+    }
+
+    auth.onAuthStateChanged(user => {
+      if (user && isAdmin(user.email)) {
+        document.getElementById('admin-container').classList.remove('hidden');
+        document.getElementById('unauthorized-container').classList.add('hidden');
+        loadResults();
+      } else {
+        document.getElementById('admin-container').classList.add('hidden');
+        document.getElementById('unauthorized-container').classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
